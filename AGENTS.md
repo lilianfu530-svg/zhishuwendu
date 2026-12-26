@@ -18,6 +18,7 @@
 - `status` 只允许 `active`、`temperature_pending`、`disabled`。`active` 表示正式初始化完成且温度已有有效样本；`temperature_pending` 表示指数行情和必要成分数据已正式接入，但温度样本不足，仍属于已接入指数；`disabled` 表示暂不参与默认任务，历史数据不得删除。
 - `temperature_status` 用于单独表达温度可用性：已有有效温度时为 `available`，样本不足时为 `pending`，确认不适用或不可计算时为 `na`。不可取得的值保持 `NA`，不得填 0 或其他替代值。
 - 页面生成、每日增量更新、成分更新、温度计算、跨指数验证和相关报表必须在运行时读取 `index_registry`。默认处理 `status IN ('active', 'temperature_pending')` 的行；`disabled` 只有在任务明确指定时才处理。任务排序使用注册表字段或查询结果，不得在代码中复制名单。
+- 2026-12-26 按用户要求暂时下架消费、房地产和农业种植，操作已记入 `update_log`。下架通过注册表的 `disabled` 状态执行，保留历史行情、成分数据及已计算的 V1.0/V1.1 指标。重新上架时复用正式库历史，仅按已锁定的主源补齐停用期间的实际缺口。
 - 新指数只有在 canonical identity、`primary_source`、`source_symbol`、必要行情和成分能力核验通过并完成正式初始化后，才能登记为 `active`；温度样本不足时登记为 `temperature_pending`。初始化失败、身份不确定、主源不可用或必要数据缺失时不得登记为 `active`。
 - 新指数正式接入成功后必须自动登记 `index_registry`；后续增量任务直接读取注册表中的 `primary_source`、`source_symbol` 和 `constituent_mode`，不能每次根据名称、缓存标签或数值重新判断数据源。来源变更仍须写入 `data_source_transition`。
 - 仅作为基准、对齐或计算辅助而存在的数据不自动视为正式接入指数；只有完成接入流程并登记进 `index_registry` 后，才可进入页面和跨指数任务的指数集合。
